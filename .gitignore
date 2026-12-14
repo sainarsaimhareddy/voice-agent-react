@@ -1,0 +1,11 @@
+.next/
+out/
+node_modules/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.log
+.env*
+public/mockServiceWorker.js
+next-env.d.ts
