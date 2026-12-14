@@ -1,0 +1,28 @@
+.opening { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-rows: 1fr auto; justify-items: center; overflow: hidden; padding: 16px 24px 30px; color: var(--color-ink); }
+.opening-surface, .opening-leaves { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.opening-surface { background: var(--color-surface); }
+.opening-leaves { z-index: 2; }
+.opening-brand { position: relative; z-index: 1; display: grid; justify-items: center; align-self: center; gap: 14px; width: min(58vw, 300px, 52dvh); }
+.opening-brand h1 { display: flex; font-size: clamp(22px,4.5vw,28px); line-height: 1; font-weight: 650; letter-spacing: -.02em; }
+.opening-brand h1 span { animation: opening-letters 210ms ease backwards; }
+.opening-tree { width: 100%; height: auto; }
+.opening-tree * { transform-box: fill-box; }
+.opening-ground { animation: opening-fade-in 340ms 35ms ease backwards; }
+.opening-trunk { transform-origin: 50% 100%; animation: opening-grow 380ms 65ms ease-out backwards; }
+.opening-branches path { stroke-dasharray: 1; animation: opening-draw 370ms 170ms ease backwards; }
+.opening-branches path:nth-child(2) { animation-delay: 235ms; }
+.opening-branches path:nth-child(3) { animation-delay: 300ms; }
+.opening-footer { position: relative; z-index: 3; display: grid; gap: 8px; width: min(78vw, 264px); justify-items: center; color: var(--color-muted); font-size: 12px; }
+.opening-bar { background: var(--color-line); height: 2px; width: 100%; }
+.opening-bar::before { content: ""; display: block; height: 2px; background: var(--color-accent); width: 72%; }
+.opening[data-phase="leaving"] .opening-brand, .opening[data-phase="leaving"] .opening-surface { animation: opening-fade-out 430ms 100ms ease both; }
+.opening[data-phase="leaving"] .opening-bar::before { width: 100%; transition: width 220ms ease; }
+.opening[data-phase="leaving"] .opening-footer { animation: opening-fade-out 240ms ease both; }
+.opening-footer:focus-within { opacity: 1 !important; }
+.opening-footer button { background: var(--color-surface); }
+@keyframes opening-grow { from { transform: scaleY(0); } }
+@keyframes opening-draw { from { stroke-dashoffset: 1; } }
+@keyframes opening-fade-in { from { opacity: 0; } }
+@keyframes opening-fade-out { to { opacity: 0; } }
+@keyframes opening-letters { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .opening { display: none; } }

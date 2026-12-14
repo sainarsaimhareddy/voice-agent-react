@@ -34,23 +34,35 @@ export function LeadTable({
           cell: ({ row, getValue }) => (
             <>
               <strong className="font-semibold">{getValue()}</strong>
-              <span className="ml-2 text-xs font-normal text-muted">{row.original.reference}</span>
+              <span className="lead-secondary">{row.original.reference}</span>
             </>
           ),
         }),
-        helper.accessor("business", { header: "Business" }),
-        helper.accessor("city", { header: "City" }),
+        helper.accessor("business", {
+          header: "Business / city",
+          cell: ({ row, getValue }) => (
+            <>
+              {getValue()}
+              <span className="lead-secondary">{row.original.city}</span>
+            </>
+          ),
+        }),
         helper.accessor("consent", {
           header: "Consent",
           cell: ({ getValue }) => (
+            <span className={`lead-status ${consentStyle[getValue()]}`}>{getValue()}</span>
+          ),
+        }),
+        helper.accessor("interest", {
+          header: "Interest",
+          cell: ({ getValue }) => (
             <span
-              className={`inline-block rounded px-2 py-0.5 text-xs font-medium ${consentStyle[getValue()]}`}
+              className={`lead-status ${getValue() === "Interested" ? "bg-[#e9f5ed] text-positive" : "bg-soft text-muted"}`}
             >
               {getValue()}
             </span>
           ),
         }),
-        helper.accessor("interest", { header: "AI interest" }),
         helper.accessor("updatedAt", {
           header: "Updated",
           cell: ({ getValue }) => (
@@ -64,30 +76,34 @@ export function LeadTable({
   );
   const table = useTable({ features, columns, data: rows, getRowId: (row) => row.id });
   return (
-    <table className="leads w-full text-left" aria-label={picker ? "Campaign leads" : "Reviewed leads"}>
-      <thead className="bg-soft text-xs text-muted">
+    <table
+      role="table"
+      className="leads w-full text-left"
+      aria-label={picker ? "Campaign leads" : "Reviewed leads"}
+    >
+      <thead role="rowgroup" className="bg-soft text-xs text-muted">
         {table.getHeaderGroups().map((group) => (
-          <tr key={group.id}>
+          <tr role="row" key={group.id}>
             {picker && (
-              <th scope="col" className="w-11">
+              <th role="columnheader" scope="col" className="w-11">
                 <span className="sr-only">Select</span>
               </th>
             )}
             {group.headers.map((header) => (
-              <th scope="col" key={header.id}>
+              <th role="columnheader" scope="col" key={header.id}>
                 <table.FlexRender header={header} />
               </th>
             ))}
           </tr>
         ))}
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         {table.getRowModel().rows.map((row) => {
           const checked = picker?.checked.has(row.id);
           return (
-            <tr key={row.id} className={checked ? "bg-tint" : "hover:bg-canvas"}>
+            <tr role="row" key={row.id} className={checked ? "bg-tint" : "hover:bg-canvas"}>
               {picker && (
-                <td className="pick">
+                <td role="cell" className="pick">
                   <label className="check">
                     <input
                       type="checkbox"
@@ -100,7 +116,7 @@ export function LeadTable({
                 </td>
               )}
               {row.getAllCells().map((cell) => (
-                <td key={cell.id} className={cell.column.id}>
+                <td role="cell" key={cell.id} className={cell.column.id}>
                   <table.FlexRender cell={cell} />
                 </td>
               ))}
@@ -126,7 +142,7 @@ export function Pagination({
   const pages = Math.ceil(total / pageSize);
   return (
     <nav
-      className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-3 text-xs text-muted"
+      className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2 text-xs text-muted"
       aria-label="Lead pages"
     >
       <span>

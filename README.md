@@ -25,7 +25,7 @@ The install script copies the locked MSW worker into `public/`. Open the local U
 - Synthetic data only. MSW implements the provisional `/mock/v1/` contract in the browser. Drafts and tokens are held in memory for this document only. Reloading preserves URL filters and page, **not** selection, form edits or drafts. Do not enter real customer data. No backend or auth session is connected.
 - The client provider creates a new Redux store on every organization or campaign change. RTK Query manages server responses; the selection slice retains IDs or a frozen filter, revision, count and exclusions. React Hook Form and Zod keep form input local.
 - Mock eligibility, scope checks, stable resolution order and replay handling only demonstrate a future server contract, not production authorization. The real server must validate every request and save the exact reviewed audience. The review order is not a dialing order. Do not substitute a run-creation endpoint for a save.
-- The supplied tree artwork is packaged as a static SVG with the supplied branch paths, neutral colors and resting canopy geometry. Only the intro wrapper animates. Compact controls and stacked rows replace the reference's fixed desktop width.
+- The supplied tree artwork is packaged as a static SVG with the supplied branch paths, neutral colors and resting canopy geometry. The opening grows the supplied tree and releases its leaves across the workspace. The animation is short, skippable, and disabled with reduced motion. The global workspace shell and two-column discovery retain the reference structure. On narrow screens the sidebar and filters fold away, and rows stack. Other workspace destinations are shown for orientation, not implemented.
 
 ## Verify
 

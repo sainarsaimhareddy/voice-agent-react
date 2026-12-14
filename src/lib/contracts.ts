@@ -29,6 +29,7 @@ export type Selection = z.infer<typeof selectionSchema>;
 export type Scope = { org: string; campaign: string };
 export type Account = { name: string; memberships: { id: string; name: string }[] };
 export type Workspace = {
+  role: "Manager" | "Member";
   timeZone: string;
   campaigns: { id: string; name: string; brief: Brief }[];
 };

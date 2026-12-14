@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, CheckCircle2, Pencil, UsersRound } from "lucide-react";
+import { ArrowRight, CheckCircle2, Pencil, SlidersHorizontal } from "lucide-react";
 import { Loading, Notice } from "@/components/Notice";
 import { api, problemText, statusOf } from "@/lib/api";
 import {
@@ -17,16 +17,35 @@ import { useAppDispatch, useAppSelector, setChecked, allMatches, clear } from "@
 import { SearchFilters } from "./Filters";
 import { LeadTable, Pagination } from "./LeadTable";
 import { Reviewed } from "./Reviewed";
-import "./table.css";
+import { ConsoleHeader } from "@/components/ConsoleHeader";
+import "./audience.css";
 
-type Props = { scope: Scope; location: LocationState; timeZone: string; defaults: Brief };
+type Props = {
+  scope: Scope;
+  location: LocationState;
+  timeZone: string;
+  defaults: Brief;
+  orgName: string;
+  campaignName: string;
+  campaignSelect: React.ReactNode;
+};
 
-export default function Audience({ scope, location, timeZone, defaults }: Props) {
+export default function Audience({
+  scope,
+  location,
+  timeZone,
+  defaults,
+  orgName,
+  campaignName,
+  campaignSelect,
+}: Props) {
   const dispatch = useAppDispatch();
   const selection = useAppSelector((state) => state.selection);
   const count =
     selection.mode === "ids" ? selection.ids.length : selection.count - selection.excluded.length;
   const { filters, page } = location;
+  const filterCount = Object.values(filters).filter(Boolean).length;
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [review, preview] = api.useReviewMutation();
   const [save, draft] = api.useSaveDraftMutation();
   const leads = api.useLeadsQuery(
@@ -61,34 +80,39 @@ export default function Audience({ scope, location, timeZone, defaults }: Props)
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 tabIndex={-1} ref={heading}>
-          {stage}
-        </h1>
-        {!draft.data && (
-          <div aria-label="Draft progress" className="flex gap-3 text-xs text-muted">
-            <span
-              className={!preview.data ? "font-semibold text-accent" : ""}
-              aria-current={!preview.data ? "step" : undefined}
-            >
-              1. Audience
-            </span>
-            <span
-              className={preview.data ? "font-semibold text-accent" : ""}
-              aria-current={preview.data ? "step" : undefined}
-            >
-              2. Review
-            </span>
-          </div>
-        )}
-      </div>
+      <ConsoleHeader
+        orgName={orgName}
+        campaignName={campaignName}
+        timeZone={timeZone}
+        stage={stage}
+        heading={heading}
+        actions={
+          <>
+            {campaignSelect}
+            {stage === "Choose audience" && (
+              <button
+                form="brief"
+                type="submit"
+                className="btn primary"
+                disabled={
+                  !count || preview.isLoading || !leads.currentData || leads.isError || expired
+                }
+              >
+                {preview.isLoading ? "Preparing review…" : "Review draft"}
+                <ArrowRight aria-hidden />
+              </button>
+            )}
+          </>
+        }
+      />
       {draft.data ? (
-        <div className="sheet grid justify-items-start gap-3 p-5">
+        <div className="sheet discovery-saved grid justify-items-start gap-3">
           <p role="status" className="flex items-center gap-2 font-medium">
             <CheckCircle2 aria-hidden className="size-5 text-positive" />
-            {draft.data.leadIds.length} selected · {localTime(draft.data.savedAt, timeZone)} {timeZone}
+            {draft.data.leadIds.length} selected · {localTime(draft.data.savedAt, timeZone)}{" "}
+            {timeZone}
           </p>
-          <h2 className="break-words">{draft.data.brief.goal}</h2>
+          <h2 className="wrap-anywhere">{draft.data.brief.goal}</h2>
           <p className="whitespace-pre-wrap wrap-anywhere">{draft.data.brief.instructions}</p>
           <p className="text-muted">Saved in this mock session only. No calls scheduled.</p>
           <button
@@ -124,91 +148,105 @@ export default function Audience({ scope, location, timeZone, defaults }: Props)
           }}
         />
       ) : (
-        <div className="space-y-4">
-          <form
-            onSubmit={handleSubmit((brief) => {
-              if (count > 0) void review({ ...scope, selection, brief });
-            })}
-            className="sheet"
-            id="brief"
+        <div className="discovery-layout">
+          <button
+            type="button"
+            className="quiet discovery-filter-toggle"
+            aria-controls="filters"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen(!filtersOpen)}
           >
-            <details className="group" open={Object.keys(errors).length ? true : undefined}>
-              <summary className="flex flex-wrap items-center gap-2 px-4 py-3 text-sm font-medium">
-                <Pencil aria-hidden className="size-4 text-muted" /> Goal and instructions
-                <span className="max-w-full truncate text-ui font-normal text-muted group-open:hidden">
-                  {goal}
+            <SlidersHorizontal aria-hidden /> Lead discovery filters
+            {filterCount > 0 && <span>({filterCount})</span>}
+          </button>
+          <aside
+            id="filters"
+            aria-label="Lead discovery filters"
+            className={filtersOpen ? "discovery-filters is-open" : "discovery-filters"}
+          >
+            <h2>Lead discovery filters</h2>
+            <SearchFilters applied={filters} cities={leads.currentData?.cities ?? []} />
+          </aside>
+          <section className="discovery-content" aria-label="Campaign audience">
+            <div className="discovery-summary">
+              <strong role="status">{count} selected</strong>
+              {leads.currentData && (
+                <span>
+                  <strong>{leads.currentData.eligibleCount}</strong> eligible of{" "}
+                  <strong>{leads.currentData.total}</strong> matches
                 </span>
-                <span className="ml-auto text-xs text-accent group-open:hidden">Edit</span>
-                <span className="ml-auto hidden text-xs text-accent group-open:inline">Collapse</span>
-              </summary>
-              <fieldset className="grid gap-3 border-t border-line p-4" disabled={preview.isLoading}>
-                <label className="field">
-                  Run goal
-                  <input {...register("goal")} aria-invalid={!!errors.goal} maxLength={120} />
-                  {errors.goal && (
-                    <span className="danger" role="alert">
-                      {errors.goal.message}
-                    </span>
-                  )}
-                </label>
-                <label className="field">
-                  Instructions
-                  <textarea
-                    {...register("instructions")}
-                    aria-invalid={!!errors.instructions}
-                    maxLength={2000}
-                    rows={3}
-                  />
-                  {errors.instructions && (
-                    <span className="danger" role="alert">
-                      {errors.instructions.message}
-                    </span>
-                  )}
-                </label>
-              </fieldset>
-            </details>
-          </form>
-          {preview.isError && <Notice>{problemText(preview.error)}</Notice>}
-          <section className="sheet" aria-label="Campaign audience">
-            <SearchFilters
-              key={JSON.stringify(filters)}
-              applied={filters}
-              cities={leads.currentData?.cities ?? []}
-            />
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-canvas px-4 py-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span role="status" className="flex items-center gap-2 font-semibold text-ink">
-                  <UsersRound aria-hidden className="size-4" />
-                  {count} selected
-                </span>
-                {(count > 0 || selection.mode === "matches") && (
-                  <button
-                    type="button"
-                    disabled={preview.isLoading}
-                    className="quiet"
-                    onClick={() => {
-                      dispatch(clear());
-                      preview.reset();
-                    }}
-                  >
-                    Clear selection
-                  </button>
-                )}
-              </div>
-              <button
-                form="brief"
-                type="submit"
-                className="btn primary"
-                disabled={!count || preview.isLoading || !leads.currentData || leads.isError || expired}
-              >
-                {preview.isLoading ? "Preparing review…" : "Review draft"}
-                <ArrowRight aria-hidden />
-              </button>
+              )}
+              {(count > 0 || selection.mode === "matches") && (
+                <button
+                  type="button"
+                  disabled={preview.isLoading}
+                  className="quiet"
+                  onClick={() => {
+                    dispatch(clear());
+                    preview.reset();
+                  }}
+                >
+                  Clear selection
+                </button>
+              )}
+              <span className="console-pill mock-pill">Mock data</span>
             </div>
+            <div className="discovery-tabs" role="group" aria-label="Draft steps">
+              <span aria-current="step">Lead discovery</span>
+              <span>Draft review</span>
+            </div>
+            <form
+              onSubmit={handleSubmit((brief) => {
+                if (count > 0) void review({ ...scope, selection, brief });
+              })}
+              className="discovery-brief"
+              id="brief"
+            >
+              <details className="group" open={Object.keys(errors).length ? true : undefined}>
+                <summary>
+                  <Pencil aria-hidden className="size-4 text-muted" /> Goal and instructions
+                  <span className="brief-goal-summary group-open:hidden">{goal}</span>
+                  <span className="ml-auto text-xs text-accent group-open:hidden">Edit</span>
+                  <span className="ml-auto hidden text-xs text-accent group-open:inline">
+                    Collapse
+                  </span>
+                </summary>
+                <fieldset
+                  className="grid gap-3 border-t border-line p-4"
+                  disabled={preview.isLoading}
+                >
+                  <label className="field">
+                    Run goal
+                    <input {...register("goal")} aria-invalid={!!errors.goal} maxLength={120} />
+                    {errors.goal && (
+                      <span className="danger" role="alert">
+                        {errors.goal.message}
+                      </span>
+                    )}
+                  </label>
+                  <label className="field">
+                    Instructions
+                    <textarea
+                      {...register("instructions")}
+                      aria-invalid={!!errors.instructions}
+                      maxLength={2000}
+                      rows={3}
+                    />
+                    {errors.instructions && (
+                      <span className="danger" role="alert">
+                        {errors.instructions.message}
+                      </span>
+                    )}
+                  </label>
+                </fieldset>
+              </details>
+            </form>
+            {preview.isError && <Notice>{problemText(preview.error)}</Notice>}
             {selection.mode === "matches" && (
-              <div className="border-t border-line bg-tint px-4 py-2 text-xs wrap-anywhere">
+              <div className="snapshot-strip">
                 Selection fixed to: <strong>{filterLabel(selection.filters)}</strong> ·{" "}
-                {selection.excluded.length} excluded. Clear selection to choose outside these matches.
+                {selection.excluded.length} excluded. Clear selection to choose outside these
+                matches.
               </div>
             )}
             {leads.isError ? (
@@ -256,7 +294,7 @@ function Results({
   const toggle = (ids: string[], value: boolean) => dispatch(setChecked({ ids, checked: value }));
   if (!data.items.length)
     return (
-      <div role="status" className="border-t border-line p-5 text-muted">
+      <div role="status" className="discovery-empty">
         {page === 1 ? (
           "No matching leads. Change or clear your filters."
         ) : (
@@ -271,45 +309,45 @@ function Results({
     );
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line px-3 py-2 text-xs">
-        <button
-          type="button"
-          className="quiet disabled:text-muted"
-          disabled={!enabled.size || busy}
-          onClick={() => toggle([...enabled], !pageChecked)}
-        >
-          {pageChecked ? "Deselect this page" : "Select this page"}
-        </button>
-        {selection.mode === "ids" && (
+      <div className="discovery-toolbar">
+        <strong>Campaign leads</strong>
+        <div className="discovery-actions">
           <button
             type="button"
             className="quiet disabled:text-muted"
-            disabled={busy || !data.eligibleCount}
-            onClick={() => {
-              if (
-                selection.ids.length &&
-                !window.confirm(
-                  "Replace the current selection with all eligible matches for these filters?",
-                )
-              )
-                return;
-              dispatch(
-                allMatches({
-                  mode: "matches",
-                  filters,
-                  count: data.eligibleCount,
-                  revision: data.revision,
-                  excluded: [],
-                }),
-              );
-            }}
+            disabled={!enabled.size || busy}
+            onClick={() => toggle([...enabled], !pageChecked)}
           >
-            Select all matches
+            {pageChecked ? "Deselect this page" : "Select this page"}
           </button>
-        )}
-        <span className="ml-auto text-muted" role="status">
-          {data.eligibleCount} eligible of {data.total} matches
-        </span>
+          {selection.mode === "ids" && (
+            <button
+              type="button"
+              className="quiet disabled:text-muted"
+              disabled={busy || !data.eligibleCount}
+              onClick={() => {
+                if (
+                  selection.ids.length &&
+                  !window.confirm(
+                    "Replace the current selection with all eligible matches for these filters?",
+                  )
+                )
+                  return;
+                dispatch(
+                  allMatches({
+                    mode: "matches",
+                    filters,
+                    count: data.eligibleCount,
+                    revision: data.revision,
+                    excluded: [],
+                  }),
+                );
+              }}
+            >
+              Select all matches
+            </button>
+          )}
+        </div>
       </div>
       <LeadTable
         rows={data.items}

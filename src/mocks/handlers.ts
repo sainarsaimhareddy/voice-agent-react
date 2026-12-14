@@ -63,7 +63,7 @@ export function makeHandlers(scenario: string | null) {
     ),
     http.get("/mock/v1/organizations/:org", ({ params }) => {
       const workspace = workspaces.get(String(params.org));
-      return workspace ? Response.json(workspace) : fail(403);
+      return workspace ? Response.json(denied ? { ...workspace, role: "Member" } : workspace) : fail(403);
     }),
     http.post(
       path + "/audience/search",

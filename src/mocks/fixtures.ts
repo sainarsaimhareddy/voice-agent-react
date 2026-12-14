@@ -29,8 +29,8 @@ const campaignList: Workspace["campaigns"] = [
 ];
 
 export const workspaces = new Map<string, Workspace>([
-  ["alder", { timeZone: "Asia/Kolkata", campaigns: campaignList }],
-  ["linden", { timeZone: "America/New_York", campaigns: campaignList }],
+  ["alder", { role: "Manager", timeZone: "Asia/Kolkata", campaigns: campaignList }],
+  ["linden", { role: "Manager", timeZone: "America/New_York", campaigns: campaignList }],
 ]);
 
 const given = [

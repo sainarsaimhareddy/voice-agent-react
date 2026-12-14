@@ -1,0 +1,85 @@
+/* Discovery frame, filter rail and table are one surface, as in the approved console. */
+.discovery-layout {
+  display: grid; grid-template-columns: 218px minmax(0, 1fr);
+  margin: 0 var(--console-gutter) 18px; border: 1px solid var(--color-line);
+  border-radius: var(--radius-ui); background: var(--color-surface);
+}
+.discovery-content { min-width: 0; display: flex; flex-direction: column; }
+.discovery-filters { padding: 14px 12px 20px; border-right: 1px solid var(--color-line); background: var(--color-soft); border-radius: var(--radius-ui) 0 0 var(--radius-ui); }
+.discovery-filters h2 { font-size: 12px; margin: 0 0 11px; }
+.discovery-filter-form { display: grid; gap: 12px; }
+.discovery-filter-form .field { gap: 4px; font-size: 11px; font-weight: 650; }
+.discovery-filter-form .field :is(input, select) { width: 100%; }
+.discovery-filter-actions { display: grid; gap: 7px; }
+.discovery-filter-toggle { display: none; }
+.discovery-summary, .discovery-tabs, .discovery-toolbar, .discovery-brief summary {
+  min-width: 0; display: flex; align-items: center; padding-inline: 15px; border-bottom: 1px solid var(--color-line);
+}
+.discovery-summary { min-height: 44px; gap: 16px; flex-wrap: wrap; padding-block: 8px; color: var(--color-muted); font-size: 11px; }
+.discovery-summary strong { color: var(--color-ink); font-size: 13px; font-variant-numeric: tabular-nums; }
+.mock-pill { margin-left: auto; color: var(--color-muted); }
+.discovery-tabs { gap: 17px; min-height: 38px; color: var(--color-muted); font-size: 12px; }
+.discovery-tabs span { display: flex; align-items: center; align-self: stretch; border-bottom: 2px solid transparent; }
+.discovery-tabs span[aria-current] { border-bottom-color: var(--color-accent); color: var(--color-accent); font-weight: 650; }
+.discovery-brief summary { min-height: 38px; gap: 8px; font-size: 12px; font-weight: 550; }
+.discovery-brief summary svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--color-muted); }
+.discovery-brief summary:hover { background: var(--color-soft); }
+.discovery-brief fieldset { border-top: 0; border-bottom: 1px solid var(--color-line); }
+.brief-goal-summary { color: var(--color-muted); text-overflow: ellipsis; white-space: nowrap; overflow: hidden; min-width: 0; font-weight: 400; }
+.discovery-toolbar { min-height: 46px; gap: 8px; flex-wrap: wrap; justify-content: space-between; padding-block: 7px; font-size: 12px; }
+.discovery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.snapshot-strip { padding: 8px 15px; border-bottom: 1px solid var(--color-line); background: var(--color-tint); font-size: 11px; overflow-wrap: anywhere; }
+.discovery-empty { padding: 24px 15px; color: var(--color-muted); }
+.discovery-content .notice { margin: 9px 15px; }
+.discovery-saved { margin: 0 var(--console-gutter) 18px; padding: 15px; }
+.review-summary h3 { margin-bottom: 5px; color: var(--color-ink); font-size: 13px; font-weight: 650; }
+.review-summary p { margin-bottom: 9px; font-size: 12px; }
+.review-summary p:last-child { margin-bottom: 0; }
+.leads { font-size: 12px; border-collapse: separate; border-spacing: 0; }
+.leads th, .leads td { padding: 7px 8px; border-bottom: 1px solid var(--color-line); overflow-wrap: anywhere; }
+.leads th { font-size: 11px; font-weight: 650; color: var(--color-muted); white-space: nowrap; }
+.leads th:last-child, .leads td:last-child { padding-right: 15px; }
+.leads th:first-child, .leads td:first-child { padding-left: 14px; }
+.leads tr:last-child td { border-bottom: none; }
+.leads td.pick { padding: 2px 4px 2px 10px; }
+.leads td > strong { color: var(--color-ink); }
+.leads td.updatedAt { white-space: nowrap; }
+.lead-secondary { display: block; color: var(--color-muted); font-size: 11px; }
+.lead-status { display: inline-block; padding: 1px 6px; border-radius: 3px; font-size: 11px; font-weight: 550; white-space: normal; }
+.leads .check { width: 28px; height: 30px; }
+.leads .check input { width: 14px; height: 14px; }
+.leads tr:focus-within { background: var(--color-tint); }
+@media (max-width: 959px) {
+  .discovery-layout { grid-template-columns: minmax(0, 1fr); }
+  .discovery-filter-toggle { display: flex; padding: 0 12px; min-height: 42px; }
+  .discovery-filters { display: none; border-right: 0; border-top: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line); border-radius: 0; }
+  .discovery-filters.is-open, .discovery-filters.review-summary { display: block; }
+  .discovery-filters:not(.review-summary) h2 { display: none; }
+  .discovery-filter-form { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+}
+@media (max-width: 639px) {
+  .discovery-filter-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .discovery-filter-form > :first-child, .discovery-filter-actions { grid-column: 1 / -1; }
+  .discovery-filter-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .discovery-summary, .discovery-tabs, .discovery-toolbar, .discovery-brief summary { padding-inline: 10px; }
+  .discovery-summary { column-gap: 9px; row-gap: 2px; }
+  .discovery-summary .mock-pill { margin-left: 0; }
+  .brief-goal-summary { display: none; }
+  .discovery-toolbar { padding-block: 8px; }
+  .leads thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .leads, .leads tbody { display: block; }
+  .leads tbody tr {
+    display: grid; position: relative; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    gap: 3px 6px; padding: 9px 10px; border-top: 1px solid var(--color-line);
+  }
+  .leads tbody tr:has(.pick) { padding-left: 41px; }
+  .leads td, .leads td.pick, .leads td:first-child, .leads td:last-child { padding: 0; border: none; }
+  .leads td.pick { position: absolute; left: 5px; top: 6px; }
+  .leads .check { width: 32px; height: 34px; }
+  .leads td.name { grid-column: 1 / -1; font-size: 13px; }
+  .leads td.name span { display: inline; margin-left: 6px; }
+  .leads td.consent { grid-column: 2; grid-row: 2; text-align: right; }
+  .leads td.interest { align-self: center; }
+  .leads td.interest::before { content: "AI: "; color: var(--color-muted); }
+  .leads td.updatedAt { text-align: right; }
+}

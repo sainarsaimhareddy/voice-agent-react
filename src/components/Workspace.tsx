@@ -1,12 +1,72 @@
-import Image from "next/image";
 import Link from "next/link";
-import { Building2, Check, ChevronRight, Clock3, Megaphone, UserRound } from "lucide-react";
+import { useEffect, useRef } from "react";
+import {
+  Bot,
+  ChevronDown,
+  Command,
+  LayoutDashboard,
+  Megaphone,
+  Menu,
+  MessageSquare,
+  Search,
+  Settings,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import { skipToken } from "@reduxjs/toolkit/query";
-import type { LocationState } from "@/lib/location";
-import { navigate } from "@/lib/location";
+import { navigate, type LocationState } from "@/lib/location";
 import { api, problemText } from "@/lib/api";
 import Audience from "@/features/audience/Audience";
 import { Loading, Notice } from "./Notice";
+
+const destinations = [
+  { name: "Dashboard", Icon: LayoutDashboard },
+  { name: "Agents", Icon: Bot },
+  { name: "Campaigns", Icon: Megaphone },
+  { name: "Leads", Icon: Users },
+  { name: "Chat", Icon: MessageSquare },
+  { name: "Members", Icon: ShieldCheck },
+  { name: "Settings", Icon: Settings },
+];
+
+function WorkspaceNav() {
+  return (
+    <nav className="workspace-menu" aria-label="Workspace">
+      <h2 className="workspace-label">Workspace</h2>
+      <ul>
+        {destinations.map(({ name, Icon }) => (
+          <li key={name}>
+            {name === "Campaigns" ? (
+              <a
+                className="workspace-destination current"
+                href="#main"
+                aria-current="page"
+                onClick={(event) => event.currentTarget.closest("details")?.removeAttribute("open")}
+              >
+                <Icon aria-hidden />
+                {name}
+              </a>
+            ) : (
+              <span
+                className="workspace-destination unavailable"
+                aria-disabled="true"
+                title="Not in this preview"
+              >
+                <Icon aria-hidden />
+                {name}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="workspace-foot">
+        Operations console
+        <br />
+        Synthetic demonstration data
+      </p>
+    </nav>
+  );
+}
 
 export default function Workspace({ location }: { location: LocationState }) {
   const account = api.useAccountQuery();
@@ -17,13 +77,18 @@ export default function Workspace({ location }: { location: LocationState }) {
   const campaign = current?.campaigns.find(
     (c) => c.id === (location.campaign ?? current.campaigns[0]?.id),
   );
+  const name = account.currentData?.name;
+  const search = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (search.current) search.current.value = location.filters.business;
+  }, [location.filters.business]);
   if (account.isError)
     return (
       <main className="p-6">
         <Notice retry={account.refetch}>{problemText(account.error)}</Notice>
       </main>
     );
-  if (!account.currentData)
+  if (!name)
     return (
       <main>
         <Loading>Checking membership…</Loading>
@@ -37,118 +102,152 @@ export default function Workspace({ location }: { location: LocationState }) {
         </Notice>
       </main>
     );
+  const pickCampaign = (value: string) => {
+    if (value !== campaign?.id) navigate({ org: org.id, campaign: value });
+  };
 
   return (
-    <>
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-white focus:p-3"
-      >
+    <div className="console">
+      <a href="#main" className="console-skip">
         Skip to content
       </a>
-      <header className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 border-b border-line bg-white px-3 py-1.5 sm:px-5">
-        <div className="flex items-center gap-2 text-sm font-semibold tracking-tight text-ink lg:w-[188px]">
-          <Image width={32} height={29} alt="" src="/rosemont.svg" />
+      <header className="console-topbar">
+        <details
+          className="console-mobile-menu"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              event.currentTarget.open = false;
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector("summary")?.focus();
+            }
+          }}
+        >
+          <summary aria-label="Workspace navigation">
+            <Menu aria-hidden />
+          </summary>
+          <WorkspaceNav />
+        </details>
+        <div className="console-brand">
+          <Command aria-hidden />
           Rosemont
         </div>
-        <label className="ml-auto flex min-w-0 items-center gap-2 sm:ml-0">
-          <Building2 aria-hidden className="hidden size-4 text-muted sm:block" />
+        <label className="console-org">
           <span className="sr-only">Organization</span>
-          <select
-            className="w-40 font-medium sm:w-52"
-            value={org.id}
-            onChange={(event) => navigate({ org: event.target.value })}
-          >
+          <select value={org.id} onChange={(e) => navigate({ org: e.target.value })}>
             {memberships.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
               </option>
             ))}
           </select>
+          <ChevronDown aria-hidden />
         </label>
-        <div className="ml-auto hidden items-center gap-3 sm:flex">
-          <span className="rounded bg-soft px-2 py-1 text-xs font-medium text-muted">Mock data</span>
-          <span className="flex items-center gap-2">
-            <UserRound aria-hidden className="size-4 text-muted" />
-            {account.currentData.name}
+        {campaign && (
+          <form
+            className="console-search"
+            aria-label="Search campaign"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const value = new FormData(event.currentTarget).get("business");
+              if (typeof value === "string")
+                navigate({ filters: { ...location.filters, business: value.trim() } });
+            }}
+          >
+            <label>
+              <Search aria-hidden />
+              <span className="sr-only">Search this campaign</span>
+              <input
+                ref={search}
+                type="search"
+                name="business"
+                placeholder="Search current table"
+                defaultValue={location.filters.business}
+                maxLength={120}
+              />
+            </label>
+            <button type="submit" aria-label="Apply campaign search">
+              <span aria-hidden>↵</span>
+            </button>
+          </form>
+        )}
+        <div className="console-account">
+          {current && <span className="console-pill">{current.role}</span>}
+          <span className="console-avatar" aria-hidden>
+            {name
+              .split(" ")
+              .slice(0, 2)
+              .map((word) => word[0])
+              .join("")}
           </span>
+          <span className="console-account-name">{name}</span>
         </div>
       </header>
-      <div className="grid min-h-[calc(100dvh-50px)] grid-rows-[auto_1fr] lg:grid-cols-[220px_minmax(0,1fr)] lg:grid-rows-1">
-        <aside
-          aria-label="Campaigns"
-          className="min-w-0 border-b border-line bg-surface px-3 py-3 lg:border-r lg:border-b-0 lg:pt-6"
-        >
-          <h2 className="mb-3 hidden px-2 text-xs font-medium tracking-wide text-muted uppercase lg:block">
-            Campaigns
-          </h2>
-          {current && (
-            <>
-              <div className="hidden space-y-1 lg:block">
-                {current.campaigns.map((c) => (
-                  <button
-                    key={c.id}
-                    aria-current={campaign?.id === c.id ? "page" : undefined}
-                    className="flex min-h-10 w-full items-center gap-2 rounded-ui px-2 text-left font-medium hover:bg-soft aria-[current=page]:bg-tint aria-[current=page]:text-accent"
-                    onClick={() => {
-                      if (c.id !== campaign?.id) navigate({ org: org.id, campaign: c.id });
-                    }}
-                  >
-                    <Megaphone aria-hidden />
-                    {c.name}
-                    {c.id === campaign?.id && <Check className="ml-auto" aria-hidden />}
-                  </button>
-                ))}
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 lg:hidden">
-                <label className="flex min-w-0 items-center gap-2">
-                  <span className="sr-only text-xs text-muted sm:not-sr-only">Campaign</span>
-                  <select
-                    value={campaign?.id ?? ""}
-                    onChange={(event) => navigate({ org: org.id, campaign: event.target.value })}
-                  >
-                    {!campaign && <option value="">Choose campaign</option>}
-                    {current.campaigns.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <span className="text-xs text-muted sm:hidden">Mock data</span>
-              </div>
-            </>
-          )}
-        </aside>
-        <main tabIndex={-1} id="main" className="min-w-0 p-3 sm:p-5 lg:px-7">
-          {workspace.isError ? (
+      <aside className="console-sidebar">
+        <WorkspaceNav />
+      </aside>
+      <main tabIndex={-1} id="main" className="console-workspace">
+        {workspace.isError ? (
+          <div className="p-6">
             <Notice retry={workspace.refetch}>{problemText(workspace.error)}</Notice>
-          ) : !current ? (
-            <Loading>Loading campaigns…</Loading>
-          ) : !campaign ? (
+          </div>
+        ) : !current ? (
+          <Loading>Loading campaigns…</Loading>
+        ) : !campaign ? (
+          <div className="space-y-3 p-6">
             <Notice>Campaign unavailable. Choose another campaign.</Notice>
-          ) : (
-            <>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-                <div className="hidden items-center gap-1 lg:flex">
-                  Campaigns <ChevronRight aria-hidden className="size-3" />
-                  {campaign.name}
-                </div>
-                <span className="flex items-center gap-1.5">
-                  <Clock3 aria-hidden className="size-3.5" />
-                  {current.timeZone}
-                </span>
-              </div>
-              <Audience
-                scope={{ org: org.id, campaign: campaign.id }}
-                location={location}
-                timeZone={current.timeZone}
-                defaults={campaign.brief}
+            <CampaignSelect options={current.campaigns} value="" choose={pickCampaign} />
+          </div>
+        ) : (
+          <Audience
+            scope={{ org: org.id, campaign: campaign.id }}
+            location={location}
+            timeZone={current.timeZone}
+            defaults={campaign.brief}
+            orgName={org.name}
+            campaignName={campaign.name}
+            campaignSelect={
+              <CampaignSelect
+                options={current.campaigns}
+                value={campaign.id}
+                choose={pickCampaign}
               />
-            </>
-          )}
-        </main>
-      </div>
-    </>
+            }
+          />
+        )}
+      </main>
+    </div>
+  );
+}
+
+function CampaignSelect({
+  options,
+  value,
+  choose,
+}: {
+  options: { id: string; name: string }[];
+  value: string;
+  choose: (value: string) => void;
+}) {
+  return (
+    <label className="campaign-picker">
+      <Megaphone aria-hidden />
+      <span className="sr-only">Campaign</span>
+      <select value={value} onChange={(event) => choose(event.target.value)}>
+        {!value && (
+          <option value="" disabled>
+            Choose campaign
+          </option>
+        )}
+        {options.map((item) => (
+          <option key={item.id} value={item.id}>
+            {item.name}
+          </option>
+        ))}
+      </select>
+      <ChevronDown aria-hidden />
+    </label>
   );
 }

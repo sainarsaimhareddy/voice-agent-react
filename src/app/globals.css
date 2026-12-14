@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./console.css";
+@import "./opening.css";
 
 @theme {
   --font-sans:
@@ -54,7 +56,7 @@
   input:not([type="checkbox"]),
   select,
   textarea {
-    @apply block min-h-9 max-w-full min-w-0 rounded-ui border border-control bg-surface px-3 py-1.5 text-body;
+    @apply block min-h-8 max-w-full min-w-0 rounded border border-control bg-surface px-2 py-1 text-body;
   }
   input::placeholder,
   textarea::placeholder {
@@ -91,7 +93,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-ui border border-control bg-surface px-3 py-1.5 text-center font-medium text-body;
+    @apply inline-flex min-h-8 items-center justify-center gap-2 rounded border border-control bg-surface px-2.5 py-1 text-center font-medium text-body text-xs;
   }
   .btn:hover:not(:disabled) {
     @apply bg-soft;
@@ -106,7 +108,7 @@
     @apply border-line bg-soft text-muted;
   }
   .quiet {
-    @apply inline-flex min-h-8 items-center gap-1 rounded px-1.5 font-medium text-accent;
+    @apply inline-flex min-h-8 items-center gap-1 rounded px-1.5 font-medium text-accent text-xs;
   }
   .quiet:hover:not(:disabled) {
     @apply bg-tint underline;
@@ -128,24 +130,5 @@
   }
   .sheet {
     @apply min-w-0 rounded-ui border border-line bg-surface;
-  }
-  .entry {
-    @apply fixed inset-0 z-50 grid place-items-center bg-surface;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .entry-logo {
-      animation: open-tree 760ms ease-out both;
-      transform-origin: 50% 95%;
-    }
-    @keyframes open-tree {
-      from {
-        opacity: 0;
-        transform: scale(0.9);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
   }
 }

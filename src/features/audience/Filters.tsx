@@ -11,7 +11,7 @@ export function SearchFilters({ applied, cities }: { applied: Filters; cities: s
     reset,
     formState: { errors },
   } = useForm<Filters>({
-    defaultValues: applied,
+    values: applied,
     resolver: zodResolver(filtersSchema),
   });
   const fields = [
@@ -23,13 +23,16 @@ export function SearchFilters({ applied, cities }: { applied: Filters; cities: s
   return (
     <form
       aria-label="Filter campaign leads"
-      className="grid grid-cols-2 items-end gap-3 p-4 sm:grid-cols-3 xl:grid-cols-[1.6fr_1fr_1.15fr_1fr_1fr_auto]"
+      className="discovery-filter-form"
       onSubmit={handleSubmit((filters) => navigate({ filters }))}
     >
-      <label className="field col-span-2 sm:col-span-1">
+      <label className="field">
         Business name
         <span className="relative">
-          <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted" aria-hidden />
+          <Search
+            className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted"
+            aria-hidden
+          />
           <input
             type="search"
             placeholder="Search businesses"
@@ -55,19 +58,19 @@ export function SearchFilters({ applied, cities }: { applied: Filters; cities: s
           </select>
         </label>
       ))}
-      <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
-        <button className="btn grow" type="submit">
-          Apply
+      <div className="discovery-filter-actions">
+        <button className="btn" type="submit">
+          Apply filters
         </button>
         <button
-          className="quiet"
+          className="quiet justify-center"
           type="button"
           onClick={() => {
             reset(clearFilters);
             navigate({ filters: clearFilters });
           }}
         >
-          Clear
+          Clear filters
         </button>
       </div>
       {Object.keys(errors).length > 0 && (
